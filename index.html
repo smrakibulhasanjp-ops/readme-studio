@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>README Studio — GitHub README Architect &amp; Custom SVG Banner Lab</title>
+  <meta name="description" content="Build standout GitHub Project and Profile READMEs visually with modular drag-and-drop sections, Shields.io badge workshop, live GitHub-accurate preview, and custom SVG hero banner generator." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="workbench">
+    <!-- Top Workbench Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">RS</span>
+          <div class="brand-copy">
+            <h1 class="brand-title">README Studio</h1>
+            <span class="brand-sub">GitHub README Architect &amp; SVG Banner Lab</span>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="README mode">
+          <button type="button" class="mode-btn is-active" id="btnModeProject" data-mode="project" role="tab" aria-selected="true">
+            Project README
+          </button>
+          <button type="button" class="mode-btn" id="btnModeProfile" data-mode="profile" role="tab" aria-selected="false">
+            GitHub Profile
+          </button>
+        </div>
+
+        <div class="template-picker" id="templatePickerWrap">
+          <label for="templateSelect" class="sr-only">Project Template</label>
+          <select id="templateSelect" class="topbar-select" aria-label="Choose project template">
+            <option value="library">Open-Source Library</option>
+            <option value="webapp">Web App</option>
+            <option value="cli">CLI Tool</option>
+            <option value="aiml">AI / ML Project</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Quality Score Dropdown -->
+        <div class="score-wrap" id="scoreWrap">
+          <button type="button" id="btnScoreToggle" class="score-pill" aria-haspopup="true" aria-expanded="false">
+            <span class="score-ring" id="scoreDot"></span>
+            <span>Quality Score: <strong id="scoreValue">100</strong>/100 &#9662;</span>
+          </button>
+          <div class="score-popover" id="scorePopover" hidden>
+            <div class="score-popover-head">
+              <strong>README Quality Checklist</strong>
+              <span id="scoreSummaryLabel">8 of 8 checks passed</span>
+            </div>
+            <ul class="score-list" id="scoreList"></ul>
+          </div>
+        </div>
+
+        <button type="button" id="btnResetDraft" class="btn btn-dark-ghost" title="Reset current template to defaults">
+          Reset
+        </button>
+        <button type="button" id="btnCopyMarkdown" class="btn btn-dark-outline">
+          Copy Markdown
+        </button>
+        <button type="button" id="btnDownloadReadme" class="btn btn-sky">
+          Download README.md
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split-Pane Layout -->
+    <main class="split-workspace">
+      <!-- LEFT PANE: Composer + Banner Lab + Badge Workshop -->
+      <section class="composer-pane" aria-label="README Composer">
+        <nav class="pane-tabs" role="tablist" aria-label="Workbench tools">
+          <button type="button" class="pane-tab is-active" data-pane-tab="sections" role="tab" aria-selected="true">
+            <span>Sections</span>
+            <span class="tab-count" id="tabSectionCount">0</span>
+          </button>
+          <button type="button" class="pane-tab" data-pane-tab="banner" role="tab" aria-selected="false">
+            <span>SVG Banner Lab</span>
+            <span class="tab-badge-new">SVG</span>
+          </button>
+          <button type="button" class="pane-tab" data-pane-tab="badges" role="tab" aria-selected="false">
+            <span>Badge Workshop</span>
+            <span class="tab-count" id="tabBadgeCount">0</span>
+          </button>
+        </nav>
+
+        <!-- TAB 1: Modular Section Composer -->
+        <div class="pane-body" id="tabPanelSections">
+          <div class="composer-intro">
+            <div>
+              <strong>Modular Sections</strong>
+              <span>Drag handles or use &uarr;/&darr; to reorder. Toggle switches to include or omit blocks.</span>
+            </div>
+            <button type="button" id="btnExpandCollapseAll" class="btn btn-xs btn-neutral">Expand All</button>
+          </div>
+
+          <div class="sections-list" id="sectionsList"></div>
+        </div>
+
+        <!-- TAB 2: Built-In Custom SVG Hero Banner Generator -->
+        <div class="pane-body" id="tabPanelBanner" hidden>
+          <div class="banner-lab-stack">
+            <div class="lab-card">
+              <div class="lab-card-head">
+                <div>
+                  <h2 class="lab-title">Live Custom SVG Hero Banner</h2>
+                  <p class="lab-sub">Generates a crisp, zero-dependency <code>banner.svg</code> ready to drop into <code>./assets/banner.svg</code>.</p>
+                </div>
+                <label class="inline-check">
+                  <input type="checkbox" id="bannerAutoInsert" checked />
+                  <span>Auto-insert into README</span>
+                </label>
+              </div>
+
+              <div class="banner-preview-frame" id="bannerPreviewFrame"></div>
+
+              <div class="banner-export-bar">
+                <div class="banner-meta-code">
+                  <code>![Banner](./assets/banner.svg)</code>
+                </div>
+                <div class="banner-export-actions">
+                  <button type="button" id="btnCopySvgCode" class="btn btn-sm btn-neutral">Copy SVG</button>
+                  <button type="button" id="btnDownloadBanner" class="btn btn-sm btn-ink">Download banner.svg</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-card">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="bannerTitle" class="field-label">Hero Title</label>
+                  <input type="text" id="bannerTitle" class="input" maxlength="48" placeholder="My Awesome Project" />
+                </div>
+                <div class="field">
+                  <label for="bannerTagline" class="field-label">Tagline Pill</label>
+                  <input type="text" id="bannerTagline" class="input" maxlength="40" placeholder="OPEN SOURCE · MIT" />
+                </div>
+                <div class="field field-full">
+                  <label for="bannerSubtitle" class="field-label">Subtitle / Pitch</label>
+                  <input type="text" id="bannerSubtitle" class="input" maxlength="110" placeholder="Short, punchy description that earns GitHub stars." />
+                </div>
+                <div class="field">
+                  <label for="bannerLayout" class="field-label">Layout Style</label>
+                  <select id="bannerLayout" class="select">
+                    <option value="editorial">Editorial Grid</option>
+                    <option value="terminal">Terminal Window</option>
+                    <option value="swiss">Minimal Swiss</option>
+                    <option value="waves">Geometric Waves</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bannerDimensions" class="field-label">Dimensions</label>
+                  <select id="bannerDimensions" class="select">
+                    <option value="1200x400">1200 &times; 400 (Standard Hero)</option>
+                    <option value="1280x360">1280 &times; 360 (Widescreen)</option>
+                    <option value="1000x300">1000 &times; 300 (Compact)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:12px;">
+                <span class="field-label">Color Palette</span>
+                <div class="palette-grid" id="bannerPaletteGrid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Interactive Shields.io Badge Builder -->
+        <div class="pane-body" id="tabPanelBadges" hidden>
+          <div class="banner-lab-stack">
+            <!-- Active Badge Row -->
+            <div class="lab-card">
+              <div class="lab-card-head">
+                <div>
+                  <h2 class="lab-title">Active Badge Row</h2>
+                  <p class="lab-sub">Rendered locally as SVG offline; exports clean Shields.io Markdown.</p>
+                </div>
+                <button type="button" id="btnClearBadges" class="btn btn-xs btn-neutral">Clear All</button>
+              </div>
+              <div class="active-badges-list" id="activeBadgesList"></div>
+            </div>
+
+            <!-- Badge Presets -->
+            <div class="lab-card">
+              <div class="lab-card-head">
+                <div>
+                  <h2 class="lab-title">One-Click Badge Presets</h2>
+                  <p class="lab-sub">Click any preset to append it to your README badge row.</p>
+                </div>
+              </div>
+              <div class="badge-presets-grid" id="badgePresetsGrid"></div>
+            </div>
+
+            <!-- Custom Badge Craft -->
+            <div class="lab-card">
+              <div class="lab-card-head">
+                <div>
+                  <h2 class="lab-title">Craft Custom Shields.io Badge</h2>
+                  <p class="lab-sub">Customize label, message, hex color, style, and optional click target.</p>
+                </div>
+              </div>
+
+              <div class="badge-live-stage">
+                <span class="field-label">Live Preview</span>
+                <div id="customBadgePreview" class="custom-badge-preview"></div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="badgeLabel" class="field-label">Left Label</label>
+                  <input type="text" id="badgeLabel" class="input" value="Built With" maxlength="30" />
+                </div>
+                <div class="field">
+                  <label for="badgeMessage" class="field-label">Right Message</label>
+                  <input type="text" id="badgeMessage" class="input" value="Vanilla JS" maxlength="36" />
+                </div>
+                <div class="field">
+                  <label for="badgeStyle" class="field-label">Shield Style</label>
+                  <select id="badgeStyle" class="select">
+                    <option value="flat-square">flat-square</option>
+                    <option value="flat">flat</option>
+                    <option value="for-the-badge">for-the-badge</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="badgeColorHex" class="field-label">Accent Color (Hex)</label>
+                  <div class="color-input-row">
+                    <input type="color" id="badgeColorPicker" value="#0969DA" class="color-swatch-input" aria-label="Pick badge color" />
+                    <input type="text" id="badgeColorHex" value="0969DA" maxlength="6" class="input mono" aria-label="Badge hex color" />
+                  </div>
+                </div>
+                <div class="field field-full">
+                  <label for="badgeLink" class="field-label">Optional Link URL</label>
+                  <input type="text" id="badgeLink" class="input" placeholder="https://github.com/username/repo or #quick-start" />
+                </div>
+              </div>
+
+              <div class="color-quick-swatches" id="badgeQuickSwatches"></div>
+
+              <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+                <button type="button" id="btnAddCustomBadge" class="btn btn-ink">+ Add Badge to README</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: GitHub-Accurate Live Preview + Raw Markdown -->
+      <section class="preview-pane" aria-label="Live README Preview">
+        <div class="preview-toolbar">
+          <div class="preview-view-tabs" role="tablist" aria-label="Preview format">
+            <button type="button" class="preview-tab is-active" id="btnViewPreview" data-preview-tab="rendered" role="tab" aria-selected="true">
+              GitHub Preview
+            </button>
+            <button type="button" class="preview-tab" id="btnViewRaw" data-preview-tab="raw" role="tab" aria-selected="false">
+              Raw Markdown
+            </button>
+          </div>
+
+          <div class="preview-toolbar-right">
+            <span class="doc-stats" id="docStats">0 lines &middot; 0 words</span>
+            <div class="theme-toggle" id="previewThemeToggle" role="group" aria-label="Preview color theme">
+              <button type="button" class="theme-btn is-active" data-preview-theme="light">Light</button>
+              <button type="button" class="theme-btn" data-preview-theme="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendered GitHub Markdown Frame -->
+        <div class="preview-scroll theme-light" id="renderedPane">
+          <div class="gh-file-box">
+            <div class="gh-file-header">
+              <span class="gh-file-name">
+                <span class="gh-book-icon" aria-hidden="true">&#9776;</span>
+                README.md
+              </span>
+              <span class="gh-file-meta" id="ghModeTag">Project Repository</span>
+            </div>
+            <article class="markdown-body" id="markdownPreview"></article>
+          </div>
+        </div>
+
+        <!-- Raw Markdown Pane -->
+        <div class="raw-pane" id="rawPane" hidden>
+          <div class="raw-pane-bar">
+            <span>Generated <code>README.md</code> source</span>
+            <button type="button" id="btnCopyRawInline" class="btn btn-xs btn-neutral">Copy Raw</button>
+          </div>
+          <textarea id="rawMarkdownOutput" class="raw-textarea" readonly spellcheck="false" aria-label="Raw generated Markdown"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
